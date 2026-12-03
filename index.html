@@ -1,0 +1,1269 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Taberna del Bloque — Comunidad de Minecraft</title>
+  <!-- Carga de Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes: Press Start 2P para acentos pixelados sutiles, Plus Jakarta Sans y Lora para lectura cálida -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['"Press Start 2P"', 'monospace'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+          },
+          colors: {
+            roble: {
+              oscuro: '#2B1B12',
+              medio: '#4A2E1B',
+              claro: '#6E472B',
+              tabla: '#593822',
+            },
+            pergamino: {
+              base: '#FBF4E6',
+              claro: '#FFFDF9',
+              oscuro: '#EFE2C8',
+              borde: '#D6BE96',
+            },
+            ambar: {
+              brillo: '#FFB347',
+              linterna: '#F59E0B',
+              profundo: '#B45309',
+            },
+            musgo: {
+              suave: '#4D7C56',
+              oscuro: '#2F5237',
+              claro: '#E6F0E7',
+            },
+            tierra: {
+              texto: '#2C1E14',
+              secundario: '#6B523E',
+            }
+          },
+          boxShadow: {
+            'bloque': '0 4px 0 #2B1B12, 0 8px 18px rgba(43, 27, 18, 0.16)',
+            'bloque-sm': '0 2px 0 #2B1B12, 0 4px 10px rgba(43, 27, 18, 0.12)',
+            'bloque-activo': '0 1px 0 #2B1B12, 0 2px 6px rgba(43, 27, 18, 0.14)',
+            'linterna': '0 0 24px rgba(255, 179, 71, 0.35), 0 0 8px rgba(245, 158, 11, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Fondo cálido de cabaña con textura sutil de tablones y resplandor de linterna */
+    body {
+      background-color: #F4E9D4;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 179, 71, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.14) 0%, transparent 45%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(110, 71, 43, 0.035) 0px,
+          rgba(110, 71, 43, 0.035) 48px,
+          rgba(43, 27, 18, 0.045) 48px,
+          rgba(43, 27, 18, 0.045) 50px
+        );
+      color: #2C1E14;
+      overflow-x: hidden;
+    }
+
+    /* Animación suave de llama / linterna cálida */
+    @keyframes parpadeoLinterna {
+      0%, 100% {
+        transform: scale(1) translateY(0px);
+        filter: drop-shadow(0 0 10px rgba(255, 185, 70, 0.65));
+      }
+      50% {
+        transform: scale(1.05) translateY(-1px);
+        filter: drop-shadow(0 0 16px rgba(255, 165, 45, 0.88));
+      }
+    }
+
+    @keyframes flotarSuave {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .linterna-animada {
+      animation: parpadeoLinterna 3.4s ease-in-out infinite;
+    }
+
+    .flotar-suave {
+      animation: flotarSuave 4.5s ease-in-out infinite;
+    }
+
+    /* Estilo de borde tipo bloque de madera sutil pero reconocible */
+    .marco-madera {
+      border: 2px solid #2B1B12;
+      border-radius: 12px;
+    }
+
+    .boton-bloque {
+      transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+    }
+
+    .boton-bloque:active {
+      transform: translateY(2px);
+    }
+
+    /* Scrollbar cálida en escritorio */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE2C8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8C6239;
+      border-radius: 6px;
+      border: 2px solid #EFE2C8;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6E472B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-ambar-brillo/40 selection:text-roble-oscuro">
+
+  <!-- Barra de notificación cálida (reemplaza alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ENCABEZADO CÁLIDO: LA TABERNA DEL BLOQUE -->
+  <header class="relative bg-gradient-to-b from-roble-oscuro via-roble-medio to-roble-tabla text-pergamino-base border-b-4 border-roble-oscuro shadow-lg">
+    <!-- Franja superior decorativa de bloques cálidos -->
+    <div class="h-2 w-full bg-gradient-to-r from-musgo-oscuro via-ambar-linterna to-musgo-oscuro opacity-90"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+
+        <!-- Título, linterna animada y bienvenida -->
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="linterna-animada shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-roble-oscuro/90 border-2 border-ambar-brillo/70 flex items-center justify-center shadow-linterna">
+            <!-- SVG de Linterna de Minecraft cálida -->
+            <svg viewBox="0 0 32 32" class="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+              <!-- Gancho superior -->
+              <rect x="14" y="2" width="4" height="3" fill="#D6BE96"/>
+              <rect x="12" y="4" width="8" height="2" fill="#9A7B56"/>
+              <!-- Tapa de hierro/latón cálido -->
+              <rect x="10" y="6" width="12" height="3" fill="#8C6239"/>
+              <rect x="8" y="9" width="16" height="2" fill="#593822"/>
+              <!-- Marco lateral -->
+              <rect x="9" y="11" width="2" height="14" fill="#6E472B"/>
+              <rect x="21" y="11" width="2" height="14" fill="#6E472B"/>
+              <!-- Resplandor interior ámbar -->
+              <rect x="11" y="11" width="10" height="14" fill="#FFD166"/>
+              <rect x="13" y="13" width="6" height="10" fill="#FFF3B0"/>
+              <!-- Llama central -->
+              <rect x="15" y="14" width="2" height="8" fill="#F59E0B"/>
+              <rect x="14" y="16" width="4" height="5" fill="#FF7B00"/>
+              <!-- Base -->
+              <rect x="8" y="25" width="16" height="2" fill="#593822"/>
+              <rect x="10" y="27" width="12" height="3" fill="#8C6239"/>
+            </svg>
+          </div>
+
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-roble-oscuro/70 border border-ambar-brillo/30 text-ambar-brillo text-[10px] sm:text-xs font-pixel tracking-wide mb-2">
+              <span>🔥</span>
+              <span>REFUGIO DE JUGADORES</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-pergamino-claro font-serif">
+              La Taberna del Bloque
+            </h1>
+            <p class="mt-1.5 text-sm sm:text-base text-pergamino-base/90 max-w-2xl leading-relaxed">
+              Siéntate junto a la fogata, comparte anécdotas de supervivencia, resuelve misterios paranormales, afina tus circuitos de redstone o pide ayuda a la comunidad.
+            </p>
+          </div>
+        </div>
+
+        <!-- Contador de relatos y botón principal -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0">
+          <div class="inline-flex items-center justify-center sm:justify-start gap-2.5 px-4 py-2 rounded-xl bg-roble-oscuro/75 border border-pergamino-borde/30 text-pergamino-base text-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-ambar-brillo animate-pulse"></span>
+            <span id="contador-total-relatos" class="font-semibold text-ambar-brillo">0 relatos</span>
+            <span class="text-pergamino-base/80">en el tablón</span>
+          </div>
+
+          <button
+            id="btn-abrir-modal"
+            type="button"
+            class="boton-bloque inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-b from-ambar-brillo to-ambar-linterna hover:from-[#FFC266] hover:to-[#F59E0B] text-roble-oscuro font-bold text-sm sm:text-base shadow-bloque cursor-pointer"
+          >
+            <!-- Icono de pluma y pergamino SVG -->
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span>Publicar anécdota o comentario</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- PANEL DE CATEGORÍAS, BÚSQUEDA Y ORDENAMIENTO -->
+    <section aria-label="Filtros y categorías" class="bg-pergamino-base marco-madera shadow-bloque p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-pergamino-borde pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg" aria-hidden="true">🪵</span>
+          <h2 class="text-base sm:text-lg font-bold text-roble-oscuro font-serif">Tablón por categorías</h2>
+        </div>
+        <span class="text-xs text-tierra-secundario">
+          Explora historias reales de la comunidad o filtra por tema
+        </span>
+      </div>
+
+      <!-- Barra de categorías interactiva con contadores dinámicos -->
+      <div id="barra-categorias" class="flex flex-wrap gap-2 sm:gap-2.5" role="tablist" aria-label="Categorías de publicaciones">
+        <!-- Generado dinámicamente por JS para mantener sincronía total -->
+      </div>
+
+      <!-- Barra de búsqueda por palabra clave y ordenamiento -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+        <div class="md:col-span-8 relative">
+          <label for="input-buscar" class="sr-only">Buscar por palabra clave</label>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-tierra-secundario pointer-events-none" aria-hidden="true">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+          </span>
+          <input
+            id="input-buscar"
+            type="text"
+            placeholder="Buscar en relatos, semillas, redstone, jugadores o etiquetas..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-pergamino-claro border-2 border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-sm text-tierra-texto placeholder:text-tierra-secundario/70 transition-colors"
+          />
+          <button
+            id="btn-limpiar-busqueda"
+            type="button"
+            title="Limpiar búsqueda"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-tierra-secundario hover:text-roble-oscuro hover:bg-pergamino-oscuro cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="md:col-span-4">
+          <label for="select-orden" class="sr-only">Ordenar publicaciones</label>
+          <div class="relative">
+            <select
+              id="select-orden"
+              class="w-full appearance-none px-3.5 py-2.5 pr-9 rounded-xl bg-pergamino-claro border-2 border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-sm font-medium text-tierra-texto cursor-pointer transition-colors"
+            >
+              <option value="recientes">🕒 Ordenar: Más recientes</option>
+              <option value="apoyadas">🔥 Ordenar: Más apoyadas</option>
+              <option value="comentadas">💬 Ordenar: Más comentadas</option>
+            </select>
+            <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-tierra-secundario text-xs">▼</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUMEN DEL FILTRO ACTIVO -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <p id="resumen-filtro" class="text-sm text-tierra-secundario font-medium">
+        Mostrando publicaciones...
+      </p>
+      <button
+        id="btn-reset-filtros"
+        type="button"
+        class="hidden text-xs sm:text-sm font-semibold text-ambar-profundo hover:text-roble-oscuro underline underline-offset-4 cursor-pointer"
+      >
+        Restablecer filtros
+      </button>
+    </div>
+
+    <!-- LISTADO DE PUBLICACIONES -->
+    <section id="contenedor-publicaciones" aria-label="Publicaciones de la comunidad" class="space-y-5">
+      <!-- Tarjetas renderizadas dinámicamente -->
+    </section>
+
+    <!-- ESTADO VACÍO CUANDO NO HAY COINCIDENCIAS -->
+    <div id="estado-vacio" class="hidden bg-pergamino-base marco-madera shadow-bloque p-8 sm:p-12 text-center space-y-4">
+      <div class="flotar-suave inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-pergamino-oscuro border-2 border-pergamino-borde text-3xl">
+        🧭
+      </div>
+      <h3 class="text-xl font-bold text-roble-oscuro font-serif">No encontramos relatos con ese filtro</h3>
+      <p class="text-sm sm:text-base text-tierra-secundario max-w-md mx-auto">
+        Parece que ningún aventurero ha dejado una nota aquí con esas palabras todavía. Prueba con otra categoría o sé el primero en escribir.
+      </p>
+      <div class="pt-2 flex flex-wrap justify-center gap-3">
+        <button
+          id="btn-vacio-reset"
+          type="button"
+          class="boton-bloque px-4 py-2.5 rounded-xl bg-pergamino-oscuro hover:bg-pergamino-borde/60 border-2 border-roble-oscuro text-roble-oscuro font-semibold text-sm cursor-pointer"
+        >
+          Ver todas las publicaciones
+        </button>
+        <button
+          id="btn-vacio-crear"
+          type="button"
+          class="boton-bloque px-4 py-2.5 rounded-xl bg-ambar-linterna hover:bg-ambar-brillo border-2 border-roble-oscuro text-roble-oscuro font-bold text-sm cursor-pointer"
+        >
+          + Escribir un relato
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA CÁLIDO -->
+  <footer class="mt-12 bg-roble-oscuro text-pergamino-base/85 border-t-4 border-roble-claro">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span>🕯️</span>
+        <span><strong>La Taberna del Bloque</strong> — Comunidad hecha por y para amantes de Minecraft.</span>
+      </div>
+      <div class="flex items-center gap-4 text-pergamino-base/70">
+        <span>Tus publicaciones se guardan en este navegador</span>
+        <button
+          id="btn-restaurar-ejemplos"
+          type="button"
+          class="text-ambar-brillo hover:underline font-medium cursor-pointer"
+          title="Restaurar los relatos iniciales de ejemplo"
+        >
+          Restaurar ejemplos
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL CÁLIDO PARA PUBLICAR ANÉCDOTA O COMENTARIO -->
+  <div
+    id="modal-publicar"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-roble-oscuro/70 backdrop-blur-[2px] overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-titulo"
+  >
+    <div class="bg-pergamino-base marco-madera shadow-2xl w-full max-w-2xl my-auto overflow-hidden transform transition-all">
+      <!-- Cabecera del pergamino/modal -->
+      <div class="bg-gradient-to-r from-roble-oscuro via-roble-medio to-roble-oscuro px-5 py-4 flex items-center justify-between border-b-2 border-roble-oscuro">
+        <div class="flex items-center gap-2.5 text-pergamino-claro">
+          <span class="text-xl" aria-hidden="true">📜</span>
+          <div>
+            <h2 id="modal-titulo" class="text-base sm:text-lg font-bold font-serif">Colgar nueva nota en la Taberna</h2>
+            <p class="text-xs text-pergamino-base/80">Comparte tu historia, duda o hallazgo con otros jugadores</p>
+          </div>
+        </div>
+        <button
+          id="btn-cerrar-modal"
+          type="button"
+          aria-label="Cerrar ventana"
+          class="w-9 h-9 rounded-lg bg-roble-oscuro/60 hover:bg-roble-oscuro text-pergamino-base hover:text-ambar-brillo flex items-center justify-center border border-pergamino-borde/30 cursor-pointer transition-colors"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <form id="form-publicar" class="p-5 sm:p-6 space-y-4" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Apodo del jugador -->
+          <div>
+            <label for="campo-apodo" class="block text-xs sm:text-sm font-bold text-roble-oscuro mb-1.5">
+              Apodo del jugador <span class="text-amber-700">*</span>
+            </label>
+            <input
+              id="campo-apodo"
+              name="apodo"
+              type="text"
+              maxlength="28"
+              required
+              placeholder="Ej: ConstructorDeRoble"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino-claro border-2 border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-sm text-tierra-texto"
+            />
+          </div>
+
+          <!-- Edición / Versión opcional -->
+          <div>
+            <label for="campo-version" class="block text-xs sm:text-sm font-bold text-roble-oscuro mb-1.5">
+              Versión o edición <span class="text-tierra-secundario font-normal">(opcional)</span>
+            </label>
+            <input
+              id="campo-version"
+              name="version"
+              type="text"
+              maxlength="32"
+              list="sugerencias-version"
+              placeholder="Ej: Java 1.21, Bedrock, Modded..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino-claro border-2 border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-sm text-tierra-texto"
+            />
+            <datalist id="sugerencias-version">
+              <option value="Java Edition"></option>
+              <option value="Bedrock Edition"></option>
+              <option value="Java 1.21"></option>
+              <option value="Modded / Cobblemon"></option>
+              <option value="Hardcore"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Categoría -->
+        <div>
+          <label for="campo-categoria" class="block text-xs sm:text-sm font-bold text-roble-oscuro mb-1.5">
+            Categoría <span class="text-amber-700">*</span>
+          </label>
+          <select
+            id="campo-categoria"
+            name="categoria"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino-claro border-2 border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-sm font-medium text-tierra-texto cursor-pointer"
+          >
+            <option value="Anécdotas">✨ Anécdotas — Historias divertidas o memorables</option>
+            <option value="Paranormal">👁️ Paranormal — Misterios, semillas extrañas o sonidos inexplicables</option>
+            <option value="Técnico">⚙️ Técnico — Redstone, granjas, optimización, comandos o bugs</option>
+            <option value="Preguntas">❓ Preguntas — Dudas de supervivencia, crafteos o mecánicas</option>
+            <option value="Ayudas">🛟 Ayudas — Rescates, consejos o solución de problemas</option>
+          </select>
+        </div>
+
+        <!-- Título -->
+        <div>
+          <label for="campo-titulo" class="block text-xs sm:text-sm font-bold text-roble-oscuro mb-1.5">
+            Título de tu publicación <span class="text-amber-700">*</span>
+          </label>
+          <input
+            id="campo-titulo"
+            name="titulo"
+            type="text"
+            maxlength="110"
+            required
+            placeholder="Ej: Escuché pasos detrás de mi pared de ladrillos sin antorchas..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino-claro border-2 border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-sm text-tierra-texto"
+          />
+        </div>
+
+        <!-- Relato o comentario -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="campo-contenido" class="block text-xs sm:text-sm font-bold text-roble-oscuro">
+              Relato o comentario <span class="text-amber-700">*</span>
+            </label>
+            <span id="contador-caracteres" class="text-xs text-tierra-secundario">0 / 1200</span>
+          </div>
+          <textarea
+            id="campo-contenido"
+            name="contenido"
+            rows="5"
+            maxlength="1200"
+            required
+            placeholder="Cuenta qué ocurrió, qué probaste o qué necesitas saber. ¡Aquí todos leemos con calma!"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino-claro border-2 border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-sm text-tierra-texto leading-relaxed resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Mensaje de validación dentro del formulario -->
+        <p id="error-formulario" class="hidden text-xs sm:text-sm font-semibold text-red-800 bg-red-100 border border-red-300 rounded-xl px-3.5 py-2.5"></p>
+
+        <!-- Botones del modal -->
+        <div class="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 border-t border-pergamino-borde">
+          <button
+            id="btn-cancelar-modal"
+            type="button"
+            class="boton-bloque px-4 py-2.5 rounded-xl bg-pergamino-oscuro hover:bg-pergamino-borde/70 border-2 border-roble-oscuro text-roble-oscuro font-semibold text-sm cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="boton-bloque inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-b from-ambar-brillo to-ambar-linterna hover:from-[#FFC266] hover:to-[#F59E0B] border-2 border-roble-oscuro text-roble-oscuro font-bold text-sm shadow-bloque-sm cursor-pointer"
+          >
+            <span>🔥</span>
+            <span>Publicar en la Taberna</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LÓGICA DE LA APLICACIÓN -->
+  <script>
+    /**
+     * Definición de categorías de la comunidad con colores cálidos,
+     * iconos y descripciones breves.
+     */
+    const CATEGORIAS = [
+      {
+        id: 'Todas',
+        nombre: 'Todas',
+        icono: '🏕️',
+        badgeClass: 'bg-pergamino-oscuro text-roble-oscuro border-pergamino-borde'
+      },
+      {
+        id: 'Paranormal',
+        nombre: 'Paranormal',
+        icono: '🕯️',
+        badgeClass: 'bg-amber-950/10 text-amber-950 border-amber-900/30'
+      },
+      {
+        id: 'Técnico',
+        nombre: 'Técnico',
+        icono: '⚙️',
+        badgeClass: 'bg-orange-100 text-orange-950 border-orange-300'
+      },
+      {
+        id: 'Preguntas',
+        nombre: 'Preguntas',
+        icono: '❓',
+        badgeClass: 'bg-musgo-claro text-musgo-oscuro border-musgo-suave/40'
+      },
+      {
+        id: 'Ayudas',
+        nombre: 'Ayudas',
+        icono: '🛟',
+        badgeClass: 'bg-yellow-100 text-yellow-950 border-yellow-400/60'
+      },
+      {
+        id: 'Anécdotas',
+        nombre: 'Anécdotas',
+        icono: '✨',
+        badgeClass: 'bg-[#F3E3C3] text-roble-oscuro border-[#C7A670]'
+      }
+    ];
+
+    const STORAGE_KEY = 'taberna_del_bloque_posts_v1';
+    const LIKED_KEY = 'taberna_del_bloque_liked_v1';
+
+    /**
+     * Publicaciones iniciales precargadas para dar vida a la taberna desde el primer segundo.
+     */
+    function obtenerPublicacionesIniciales() {
+      const ahora = Date.now();
+      return [
+        {
+          id: 'post-1',
+          apodo: 'LinaDelBosque',
+          version: 'Java 1.21',
+          categoria: 'Paranormal',
+          titulo: 'Una puerta de abeto abierta sola en mi cabaña de un solo jugador',
+          contenido: 'Estaba ordenando cofres de cultivos en una cueva cercana y, al subir por la escalera de caracol, la puerta trasera de mi cabaña estaba entornada. Juraría haberla cerrado con llave imaginaria antes de irme porque había un Creeper paseando cerca. No había aldeanos ni lobos domesticados; solo mis dos gatos sentados mirando hacia la puerta.',
+          fecha: ahora - 1000 * 60 * 38,
+          apoyos: 24,
+          respuestas: [
+            {
+              id: 'r-101',
+              autor: 'AldeanoCurioso',
+              texto: '¿No tenías un zombi o un aldeano en algún sótano o hueco cercano que activara una placa de presión o empujara algo?',
+              fecha: ahora - 1000 * 60 * 20
+            },
+            {
+              id: 'r-102',
+              autor: 'LinaDelBosque',
+              texto: 'Revisé todo alrededor y nada, ¡por eso puse dos linternas más afuera y dormí de inmediato!',
+              fecha: ahora - 1000 * 60 * 11
+            }
+          ]
+        },
+        {
+          id: 'post-2',
+          apodo: 'IngenieroDeLana',
+          version: 'Java Edition',
+          categoria: 'Técnico',
+          titulo: 'Cómo reduje el lag de mi granja de aldeanos usando compostadores y agua',
+          contenido: 'Mi aldea subterránea empezaba a bajar los FPS cada vez que se hacían de noche porque todos intentaban pathfinding hacia camas ocupadas. Separé los puestos de trabajo en dos niveles, iluminé con faroles cálidos en vez de antorchas sueltas y dejé pasillos de 3 bloques de ancho. El rendimiento volvió a ir fino como la seda.',
+          fecha: ahora - 1000 * 60 * 145,
+          apoyos: 31,
+          respuestas: [
+            {
+              id: 'r-103',
+              autor: 'RedstoneMateo',
+              texto: 'Gran consejo. Quitar los bucles de pathfinding de los aldeanos suele ser el mayor salto de estabilidad en bases medianas.',
+              fecha: ahora - 1000 * 60 * 95
+            }
+          ]
+        },
+        {
+          id: 'post-3',
+          apodo: 'PacoMinero',
+          version: 'Bedrock Edition',
+          categoria: 'Preguntas',
+          titulo: '¿Conviene más encantar el pico con Toque de Seda o Fortuna al empezar?',
+          contenido: 'Acabo de conseguir mi primera mesa de encantamientos con 15 librerías alrededor y me salió Toque de Seda en un pico de diamante. ¿Lo guardo para carbón, piedra y cristal, o me conviene fabricar otro para picar mena de diamante con Fortuna?',
+          fecha: ahora - 1000 * 60 * 260,
+          apoyos: 15,
+          respuestas: [
+            {
+              id: 'r-104',
+              autor: 'SofiaEnElNether',
+              texto: 'Guarda ese de Toque de Seda para recoger menas de diamante, esmeralda y carbón y llevarlas a tu base; luego hazte uno con Fortuna III para romperlas todas juntas.',
+              fecha: ahora - 1000 * 60 * 180
+            }
+          ]
+        },
+        {
+          id: 'post-4',
+          apodo: 'BrisaDeCobre',
+          version: 'Hardcore',
+          categoria: 'Ayudas',
+          titulo: 'Consejo rápido para sobrevivir a tu primera visita a un bastión o fortaleza',
+          contenido: 'Si vas a explorar estructuras peligrosas por primera vez, lleva siempre un cubo de agua (en el Overworld), bloques de tierra o adoquín para taparte en dos segundos, leche por si te cae veneno o wither y un arco o ballesta con suficiente munición. Nunca avances sin tener una ruta clara de regreso iluminada.',
+          fecha: ahora - 1000 * 60 * 420,
+          apoyos: 42,
+          respuestas: []
+        },
+        {
+          id: 'post-5',
+          apodo: 'TobyElViajero',
+          version: 'Modded',
+          categoria: 'Anécdotas',
+          titulo: 'Construí un puente colgante de 200 bloques y se me olvidó el azúcar para los cohetes',
+          contenido: 'Pasé toda la tarde decorando un puente sobre un valle de flores con faroles y vallas de roble. Cuando por fin quise cruzarlo planeando con élitros para estrenarlo, abrí el cofre de vuelo y solo tenía pólvora... sin un solo bastón de caña de azúcar. Terminé cruzándolo caminando y disfrutando el paisaje, y la verdad es que quedó precioso.',
+          fecha: ahora - 1000 * 60 * 680,
+          apoyos: 28,
+          respuestas: [
+            {
+              id: 'r-105',
+              autor: 'LinaDelBosque',
+              texto: 'A veces los paseos a pie son los que hacen que uno valore más lo que construyó.',
+              fecha: ahora - 1000 * 60 * 500
+            }
+          ]
+        }
+      ];
+    }
+
+    // Estado reactivo de la aplicación
+    let publicaciones = [];
+    let apoyosUsuario = new Set();
+    let categoriaActiva = 'Todas';
+    let terminoBusqueda = '';
+    let criterioOrden = 'recientes';
+
+    // Referencias del DOM
+    const dom = {
+      barraCategorias: document.getElementById('barra-categorias'),
+      contenedorPublicaciones: document.getElementById('contenedor-publicaciones'),
+      estadoVacio: document.getElementById('estado-vacio'),
+      resumenFiltro: document.getElementById('resumen-filtro'),
+      contadorTotalRelatos: document.getElementById('contador-total-relatos'),
+      inputBuscar: document.getElementById('input-buscar'),
+      btnLimpiarBusqueda: document.getElementById('btn-limpiar-busqueda'),
+      selectOrden: document.getElementById('select-orden'),
+      btnResetFiltros: document.getElementById('btn-reset-filtros'),
+      btnVacioReset: document.getElementById('btn-vacio-reset'),
+      btnVacioCrear: document.getElementById('btn-vacio-crear'),
+      modal: document.getElementById('modal-publicar'),
+      btnAbrirModal: document.getElementById('btn-abrir-modal'),
+      btnCerrarModal: document.getElementById('btn-cerrar-modal'),
+      btnCancelarModal: document.getElementById('btn-cancelar-modal'),
+      formPublicar: document.getElementById('form-publicar'),
+      campoApodo: document.getElementById('campo-apodo'),
+      campoVersion: document.getElementById('campo-version'),
+      campoCategoria: document.getElementById('campo-categoria'),
+      campoTitulo: document.getElementById('campo-titulo'),
+      campoContenido: document.getElementById('campo-contenido'),
+      contadorCaracteres: document.getElementById('contador-caracteres'),
+      errorFormulario: document.getElementById('error-formulario'),
+      btnRestaurarEjemplos: document.getElementById('btn-restaurar-ejemplos'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    /**
+     * Escapa texto HTML para evitar inyecciones XSS al mostrar contenido de usuarios.
+     */
+    function escaparHTML(texto) {
+      if (!texto) return '';
+      return String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Formatea una marca de tiempo en español amigable (ej. "Hace 20 min").
+     */
+    function formatearFechaRelativa(timestamp) {
+      const segundos = Math.max(1, Math.floor((Date.now() - timestamp) / 1000));
+      if (segundos < 60) return 'Hace un momento';
+      const minutos = Math.floor(segundos / 60);
+      if (minutos < 60) return `Hace ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`;
+      const horas = Math.floor(minutos / 60);
+      if (horas < 24) return `Hace ${horas} ${horas === 1 ? 'hora' : 'horas'}`;
+      const dias = Math.floor(horas / 24);
+      if (dias < 30) return `Hace ${dias} ${dias === 1 ? 'día' : 'días'}`;
+      return new Date(timestamp).toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    /**
+     * Muestra una notificación cálida flotante sin usar alert().
+     */
+    function mostrarToast(mensaje, tipo = 'exito') {
+      const toast = document.createElement('div');
+      const estilos = tipo === 'exito'
+        ? 'bg-roble-oscuro text-pergamino-claro border-ambar-brillo'
+        : 'bg-pergamino-base text-roble-oscuro border-roble-oscuro';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border-2 shadow-bloque text-sm font-medium transition-all duration-300 ${estilos}`;
+      toast.innerHTML = `
+        <span>${tipo === 'exito' ? '🕯️' : '🪵'}</span>
+        <span>${escaparHTML(mensaje)}</span>
+      `;
+
+      dom.toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 280);
+      }, 3200);
+    }
+
+    /**
+     * Carga publicaciones y apoyos desde localStorage con manejo seguro de errores.
+     */
+    function cargarEstado() {
+      try {
+        const guardado = localStorage.getItem(STORAGE_KEY);
+        if (guardado) {
+          const parsed = JSON.parse(guardado);
+          if (Array.isArray(parsed)) {
+            publicaciones = parsed;
+          } else {
+            publicaciones = obtenerPublicacionesIniciales();
+          }
+        } else {
+          publicaciones = obtenerPublicacionesIniciales();
+          guardarPublicaciones();
+        }
+      } catch (err) {
+        console.error('Error al leer publicaciones de localStorage:', err);
+        publicaciones = obtenerPublicacionesIniciales();
+      }
+
+      try {
+        const likedGuardado = localStorage.getItem(LIKED_KEY);
+        if (likedGuardado) {
+          apoyosUsuario = new Set(JSON.parse(likedGuardado));
+        }
+      } catch (err) {
+        console.error('Error al leer apoyos de localStorage:', err);
+        apoyosUsuario = new Set();
+      }
+    }
+
+    function guardarPublicaciones() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(publicaciones));
+      } catch (err) {
+        console.error('Error al guardar publicaciones:', err);
+        mostrarToast('No se pudo guardar en el almacenamiento local.', 'aviso');
+      }
+    }
+
+    function guardarApoyos() {
+      try {
+        localStorage.setItem(LIKED_KEY, JSON.stringify(Array.from(apoyosUsuario)));
+      } catch (err) {
+        console.error('Error al guardar apoyos:', err);
+      }
+    }
+
+    /**
+     * Calcula cuántos relatos pertenecen a cada categoría.
+     */
+    function obtenerConteosPorCategoria() {
+      const conteos = { Todas: publicaciones.length };
+      for (const cat of CATEGORIAS) {
+        if (cat.id !== 'Todas') {
+          conteos[cat.id] = publicaciones.filter(p => p.categoria === cat.id).length;
+        }
+      }
+      return conteos;
+    }
+
+    /**
+     * Renderiza los botones de categoría con su contador dinámico.
+     */
+    function renderizarCategorias() {
+      const conteos = obtenerConteosPorCategoria();
+      dom.barraCategorias.innerHTML = '';
+
+      CATEGORIAS.forEach(cat => {
+        const activa = categoriaActiva === cat.id;
+        const cantidad = conteos[cat.id] ?? 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', activa ? 'true' : 'false');
+        btn.className = activa
+          ? 'boton-bloque inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-roble-oscuro text-ambar-brillo border-2 border-roble-oscuro shadow-bloque-activo text-xs sm:text-sm font-bold cursor-pointer'
+          : 'boton-bloque inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-pergamino-claro hover:bg-pergamino-oscuro text-tierra-texto border-2 border-pergamino-borde shadow-bloque-sm text-xs sm:text-sm font-semibold cursor-pointer';
+
+        btn.innerHTML = `
+          <span aria-hidden="true">${cat.icono}</span>
+          <span>${escaparHTML(cat.nombre)}</span>
+          <span class="ml-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+            activa
+              ? 'bg-ambar-brillo/20 text-ambar-brillo'
+              : 'bg-pergamino-oscuro text-tierra-secundario'
+          }">${cantidad}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          categoriaActiva = cat.id;
+          renderizarTodo();
+        });
+
+        dom.barraCategorias.appendChild(btn);
+      });
+    }
+
+    /**
+     * Filtra y ordena las publicaciones según el estado actual.
+     */
+    function obtenerPublicacionesFiltradas() {
+      const consulta = terminoBusqueda.trim().toLowerCase();
+
+      let lista = publicaciones.filter(post => {
+        const coincideCategoria = categoriaActiva === 'Todas' || post.categoria === categoriaActiva;
+        if (!coincideCategoria) return false;
+
+        if (!consulta) return true;
+
+        const textoBuscable = [
+          post.titulo,
+          post.contenido,
+          post.apodo,
+          post.version || '',
+          post.categoria,
+          ...(post.respuestas || []).map(r => `${r.autor} ${r.texto}`)
+        ].join(' ').toLowerCase();
+
+        return textoBuscable.includes(consulta);
+      });
+
+      if (criterioOrden === 'apoyadas') {
+        lista = [...lista].sort((a, b) => b.apoyos - a.apoyos || b.fecha - a.fecha);
+      } else if (criterioOrden === 'comentadas') {
+        lista = [...lista].sort(
+          (a, b) => (b.respuestas?.length || 0) - (a.respuestas?.length || 0) || b.fecha - a.fecha
+        );
+      } else {
+        lista = [...lista].sort((a, b) => b.fecha - a.fecha);
+      }
+
+      return lista;
+    }
+
+    /**
+     * Obtiene la configuración visual de una categoría por su nombre.
+     */
+    function infoCategoria(nombreCat) {
+      return CATEGORIAS.find(c => c.id === nombreCat) || CATEGORIAS[0];
+    }
+
+    /**
+     * Renderiza todas las tarjetas de publicaciones y su sección de respuestas rápidas.
+     */
+    function renderizarPublicaciones() {
+      const filtradas = obtenerPublicacionesFiltradas();
+      const totalGeneral = publicaciones.length;
+
+      dom.contadorTotalRelatos.textContent = `${totalGeneral} ${totalGeneral === 1 ? 'relato' : 'relatos'}`;
+
+      // Actualizar resumen del filtro
+      const hayFiltro = categoriaActiva !== 'Todas' || terminoBusqueda.trim() !== '';
+      dom.btnResetFiltros.classList.toggle('hidden', !hayFiltro);
+      dom.btnLimpiarBusqueda.classList.toggle('hidden', terminoBusqueda.trim() === '');
+
+      if (filtradas.length === 0) {
+        dom.contenedorPublicaciones.innerHTML = '';
+        dom.estadoVacio.classList.remove('hidden');
+        dom.resumenFiltro.textContent = '0 publicaciones encontradas';
+        return;
+      }
+
+      dom.estadoVacio.classList.add('hidden');
+
+      const parteCat = categoriaActiva === 'Todas' ? 'todas las categorías' : `«${categoriaActiva}»`;
+      const parteBusq = terminoBusqueda.trim() ? ` con «${terminoBusqueda.trim()}»` : '';
+      dom.resumenFiltro.textContent = `Mostrando ${filtradas.length} ${
+        filtradas.length === 1 ? 'publicación' : 'publicaciones'
+      } en ${parteCat}${parteBusq}`;
+
+      dom.contenedorPublicaciones.innerHTML = filtradas.map(post => {
+        const catInfo = infoCategoria(post.categoria);
+        const yaApoyado = apoyosUsuario.has(post.id);
+        const respuestas = Array.isArray(post.respuestas) ? post.respuestas : [];
+        const inicialJugador = (post.apodo || 'J').trim().charAt(0).toUpperCase();
+
+        const respuestasHTML = respuestas.length > 0
+          ? respuestas.map(resp => `
+              <div class="bg-pergamino-claro rounded-xl p-3 border border-pergamino-borde/80">
+                <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                  <span class="font-bold text-roble-oscuro">🪵 ${escaparHTML(resp.autor)}</span>
+                  <span class="text-tierra-secundario">${formatearFechaRelativa(resp.fecha)}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-tierra-texto leading-relaxed">${escaparHTML(resp.texto)}</p>
+              </div>
+            `).join('')
+          : `<p class="text-xs text-tierra-secundario italic">Aún no hay respuestas en este hilo. ¡Sé el primero en responder!</p>`;
+
+        return `
+          <article class="bg-pergamino-base marco-madera shadow-bloque p-5 sm:p-6 transition-colors hover:bg-pergamino-claro/75">
+            <!-- Cabecera de tarjeta: categoría, versión y fecha -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-bold ${catInfo.badgeClass}">
+                  <span aria-hidden="true">${catInfo.icono}</span>
+                  <span>${escaparHTML(post.categoria)}</span>
+                </span>
+                ${post.version ? `
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-roble-oscuro/10 text-roble-oscuro border border-roble-oscuro/20 text-xs font-semibold">
+                    ${escaparHTML(post.version)}
+                  </span>
+                ` : ''}
+              </div>
+              <time class="text-xs text-tierra-secundario font-medium" datetime="${new Date(post.fecha).toISOString()}">
+                ${formatearFechaRelativa(post.fecha)}
+              </time>
+            </div>
+
+            <!-- Título del relato -->
+            <h3 class="text-lg sm:text-xl font-bold text-roble-oscuro font-serif leading-snug mb-2.5">
+              ${escaparHTML(post.titulo)}
+            </h3>
+
+            <!-- Autor -->
+            <div class="flex items-center gap-2.5 mb-3.5 text-xs sm:text-sm text-tierra-secundario">
+              <span class="w-7 h-7 rounded-lg bg-roble-medio text-ambar-brillo font-bold flex items-center justify-center border border-roble-oscuro text-xs shrink-0">
+                ${escaparHTML(inicialJugador)}
+              </span>
+              <span>Publicado por <strong class="text-roble-oscuro font-semibold">${escaparHTML(post.apodo)}</strong></span>
+            </div>
+
+            <!-- Cuerpo del relato -->
+            <p class="text-sm sm:text-base text-tierra-texto leading-relaxed whitespace-pre-line mb-5">
+              ${escaparHTML(post.contenido)}
+            </p>
+
+            <!-- Barra de acciones: Me gusta / Apoyo y contador de respuestas -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-pergamino-borde">
+              <button
+                type="button"
+                data-accion="apoyar"
+                data-post-id="${escaparHTML(post.id)}"
+                aria-pressed="${yaApoyado ? 'true' : 'false'}"
+                class="boton-bloque inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer ${
+                  yaApoyado
+                    ? 'bg-ambar-brillo/35 border-ambar-profundo text-roble-oscuro'
+                    : 'bg-pergamino-claro hover:bg-pergamino-oscuro border-pergamino-borde text-tierra-texto'
+                }"
+              >
+                <span class="text-base leading-none" aria-hidden="true">${yaApoyado ? '🔥' : '🕯️'}</span>
+                <span>${yaApoyado ? 'Apoyado' : 'Me gusta / Apoyo'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-pergamino-oscuro text-roble-oscuro text-xs font-extrabold">${post.apoyos}</span>
+              </button>
+
+              <button
+                type="button"
+                data-accion="toggle-respuestas"
+                data-post-id="${escaparHTML(post.id)}"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-tierra-secundario hover:text-roble-oscuro hover:bg-pergamino-oscuro cursor-pointer transition-colors"
+              >
+                <span>💬</span>
+                <span>${respuestas.length} ${respuestas.length === 1 ? 'respuesta' : 'respuestas'}</span>
+              </button>
+            </div>
+
+            <!-- Sección de respuestas / comentarios rápidos en cada tarjeta -->
+            <div class="mt-4 pt-4 border-t border-dashed border-pergamino-borde space-y-3">
+              <div class="space-y-2">
+                ${respuestasHTML}
+              </div>
+
+              <form data-form-respuesta="${escaparHTML(post.id)}" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+                <input
+                  type="text"
+                  name="autorRespuesta"
+                  maxlength="24"
+                  placeholder="Tu apodo..."
+                  aria-label="Tu apodo para responder"
+                  class="sm:col-span-3 px-3 py-2 rounded-xl bg-pergamino-claro border border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-xs sm:text-sm text-tierra-texto"
+                />
+                <input
+                  type="text"
+                  name="textoRespuesta"
+                  maxlength="320"
+                  placeholder="Escribe una respuesta rápida o consejo..."
+                  aria-label="Escribe una respuesta rápida"
+                  class="sm:col-span-6 px-3 py-2 rounded-xl bg-pergamino-claro border border-pergamino-borde focus:border-ambar-profundo focus:outline-none text-xs sm:text-sm text-tierra-texto"
+                />
+                <button
+                  type="submit"
+                  class="boton-bloque sm:col-span-3 px-3.5 py-2 rounded-xl bg-roble-medio hover:bg-roble-oscuro text-pergamino-claro font-semibold text-xs sm:text-sm border border-roble-oscuro cursor-pointer"
+                >
+                  Responder
+                </button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderizarTodo() {
+      renderizarCategorias();
+      renderizarPublicaciones();
+    }
+
+    /* ==================== GESTIÓN DEL MODAL DE PUBLICACIÓN ==================== */
+
+    function abrirModal() {
+      dom.errorFormulario.classList.add('hidden');
+      dom.errorFormulario.textContent = '';
+
+      // Si el usuario tiene seleccionada una categoría específica (no "Todas"), preseleccionarla
+      if (categoriaActiva !== 'Todas') {
+        dom.campoCategoria.value = categoriaActiva;
+      }
+
+      // Recordar el último apodo usado si existe
+      const ultimoApodo = localStorage.getItem('taberna_del_bloque_ultimo_apodo');
+      if (ultimoApodo && !dom.campoApodo.value) {
+        dom.campoApodo.value = ultimoApodo;
+      }
+
+      dom.modal.classList.remove('hidden');
+      dom.modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+
+      setTimeout(() => dom.campoApodo.focus(), 50);
+    }
+
+    function cerrarModal() {
+      dom.modal.classList.add('hidden');
+      dom.modal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function actualizarContadorCaracteres() {
+      const len = dom.campoContenido.value.length;
+      dom.contadorCaracteres.textContent = `${len} / 1200`;
+    }
+
+    function manejarEnvioPublicacion(e) {
+      e.preventDefault();
+
+      const apodo = dom.campoApodo.value.trim();
+      const version = dom.campoVersion.value.trim();
+      const categoria = dom.campoCategoria.value;
+      const titulo = dom.campoTitulo.value.trim();
+      const contenido = dom.campoContenido.value.trim();
+
+      if (!apodo || !titulo || !contenido) {
+        dom.errorFormulario.textContent = 'Por favor completa tu apodo, el título y el relato antes de publicar.';
+        dom.errorFormulario.classList.remove('hidden');
+        return;
+      }
+
+      const nuevaPublicacion = {
+        id: `post-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        apodo,
+        version,
+        categoria,
+        titulo,
+        contenido,
+        fecha: Date.now(),
+        apoyos: 1,
+        respuestas: []
+      };
+
+      publicaciones.unshift(nuevaPublicacion);
+      apoyosUsuario.add(nuevaPublicacion.id);
+
+      try {
+        localStorage.setItem('taberna_del_bloque_ultimo_apodo', apodo);
+      } catch (_) {}
+
+      guardarPublicaciones();
+      guardarApoyos();
+
+      // Si estábamos en una categoría distinta que no coincide con la nueva, pasamos a 'Todas' para verla
+      if (categoriaActiva !== 'Todas' && categoriaActiva !== categoria) {
+        categoriaActiva = 'Todas';
+      }
+
+      dom.formPublicar.reset();
+      actualizarContadorCaracteres();
+      cerrarModal();
+      renderizarTodo();
+      mostrarToast('¡Tu publicación ya está colgada en la Taberna!');
+    }
+
+    /* ==================== INTERACCIONES EN TARJETAS (APOYO Y RESPUESTAS) ==================== */
+
+    function manejarClicksPublicaciones(e) {
+      const btnApoyar = e.target.closest('[data-accion="apoyar"]');
+      if (btnApoyar) {
+        const postId = btnApoyar.getAttribute('data-post-id');
+        const post = publicaciones.find(p => p.id === postId);
+        if (!post) return;
+
+        if (apoyosUsuario.has(postId)) {
+          apoyosUsuario.delete(postId);
+          post.apoyos = Math.max(0, post.apoyos - 1);
+        } else {
+          apoyosUsuario.add(postId);
+          post.apoyos += 1;
+        }
+
+        guardarPublicaciones();
+        guardarApoyos();
+        renderizarPublicaciones();
+        return;
+      }
+
+      const btnToggle = e.target.closest('[data-accion="toggle-respuestas"]');
+      if (btnToggle) {
+        const postId = btnToggle.getAttribute('data-post-id');
+        const form = dom.contenedorPublicaciones.querySelector(`[data-form-respuesta="${postId}"]`);
+        if (form) {
+          const inputTexto = form.querySelector('input[name="textoRespuesta"]');
+          inputTexto?.focus();
+        }
+      }
+    }
+
+    function manejarEnvioRespuesta(e) {
+      const form = e.target.closest('[data-form-respuesta]');
+      if (!form) return;
+      e.preventDefault();
+
+      const postId = form.getAttribute('data-form-respuesta');
+      const post = publicaciones.find(p => p.id === postId);
+      if (!post) return;
+
+      const inputAutor = form.querySelector('input[name="autorRespuesta"]');
+      const inputTexto = form.querySelector('input[name="textoRespuesta"]');
+
+      const autor = (inputAutor?.value || '').trim() || 'Aventurero';
+      const texto = (inputTexto?.value || '').trim();
+
+      if (!texto) {
+        mostrarToast('Escribe una respuesta antes de enviar.', 'aviso');
+        inputTexto?.focus();
+        return;
+      }
+
+      if (!Array.isArray(post.respuestas)) {
+        post.respuestas = [];
+      }
+
+      post.respuestas.push({
+        id: `resp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        autor,
+        texto,
+        fecha: Date.now()
+      });
+
+      try {
+        localStorage.setItem('taberna_del_bloque_ultimo_apodo', autor);
+      } catch (_) {}
+
+      guardarPublicaciones();
+      renderizarPublicaciones();
+      mostrarToast('Respuesta añadida al hilo.');
+    }
+
+    function resetearFiltros() {
+      categoriaActiva = 'Todas';
+      terminoBusqueda = '';
+      criterioOrden = 'recientes';
+      dom.inputBuscar.value = '';
+      dom.selectOrden.value = 'recientes';
+      renderizarTodo();
+    }
+
+    function restaurarEjemplosIniciales() {
+      publicaciones = obtenerPublicacionesIniciales();
+      apoyosUsuario = new Set();
+      guardarPublicaciones();
+      guardarApoyos();
+      resetearFiltros();
+      mostrarToast('Se han restaurado los relatos iniciales de ejemplo.');
+    }
+
+    /* ==================== INICIALIZACIÓN Y EVENTOS ==================== */
+
+    function registrarEventos() {
+      dom.btnAbrirModal.addEventListener('click', abrirModal);
+      dom.btnCerrarModal.addEventListener('click', cerrarModal);
+      dom.btnCancelarModal.addEventListener('click', cerrarModal);
+
+      // Cerrar modal al hacer clic en el fondo oscuro
+      dom.modal.addEventListener('click', (e) => {
+        if (e.target === dom.modal) {
+          cerrarModal();
+        }
+      });
+
+      // Cerrar modal con tecla Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !dom.modal.classList.contains('hidden')) {
+          cerrarModal();
+        }
+      });
+
+      dom.campoContenido.addEventListener('input', actualizarContadorCaracteres);
+      dom.formPublicar.addEventListener('submit', manejarEnvioPublicacion);
+
+      dom.inputBuscar.addEventListener('input', (e) => {
+        terminoBusqueda = e.target.value;
+        renderizarPublicaciones();
+      });
+
+      dom.btnLimpiarBusqueda.addEventListener('click', () => {
+        terminoBusqueda = '';
+        dom.inputBuscar.value = '';
+        renderizarPublicaciones();
+        dom.inputBuscar.focus();
+      });
+
+      dom.selectOrden.addEventListener('change', (e) => {
+        criterioOrden = e.target.value;
+        renderizarPublicaciones();
+      });
+
+      dom.btnResetFiltros.addEventListener('click', resetearFiltros);
+      dom.btnVacioReset.addEventListener('click', resetearFiltros);
+      dom.btnVacioCrear.addEventListener('click', abrirModal);
+      dom.btnRestaurarEjemplos.addEventListener('click', restaurarEjemplosIniciales);
+
+      dom.contenedorPublicaciones.addEventListener('click', manejarClicksPublicaciones);
+      dom.contenedorPublicaciones.addEventListener('submit', manejarEnvioRespuesta);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      cargarEstado();
+      registrarEventos();
+      actualizarContadorCaracteres();
+      renderizarTodo();
+    });
+  </script>
+</body>
+</html>
+```
